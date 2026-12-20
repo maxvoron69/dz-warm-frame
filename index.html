@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тёплый кадр · Стоимость семейной съёмки</title>
+<style>
+  :root {
+    --bg: #F5EFE8;
+    --ink: #281F1A;
+    --muted: #6E5D51;
+    --accent: #9C3E2C;
+    --accent-dark: #7C2F20;
+    --line: #DBCBBD;
+    --card: #FFFDF9;
+    --soft: #FBF3EC;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+    background:
+      radial-gradient(1100px 560px at 88% -12%, #F0E1D2 0%, rgba(240, 225, 210, 0) 62%),
+      radial-gradient(900px 520px at -12% 112%, #EFE2D4 0%, rgba(239, 226, 212, 0) 58%),
+      var(--bg);
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: clamp(20px, 4.5vw, 52px) clamp(16px, 4vw, 40px) 48px;
+  }
+
+  /* ── Шапка ─────────────────────────────────────────────── */
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .brand-mark { flex: 0 0 auto; }
+
+  h1 {
+    margin: 0 0 10px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: clamp(1.9rem, 4.6vw, 2.9rem);
+    line-height: 1.12;
+    letter-spacing: 0.01em;
+  }
+
+  .subtitle {
+    margin: 0 0 30px;
+    max-width: 56ch;
+    color: var(--muted);
+  }
+
+  /* ── Сетка: на широком экране форма и итог рядом ───────── */
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  @media (min-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 10fr) minmax(0, 11fr); gap: 26px; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(18px, 3vw, 28px);
+    box-shadow: 0 12px 30px rgba(40, 31, 26, 0.07);
+  }
+
+  .card-title {
+    margin: 0 0 18px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Поле длительности ─────────────────────────────────── */
+
+  .field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: center;
+    max-width: 360px;
+  }
+
+  .step-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 1.55rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .step-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--soft); }
+  .step-btn:active:not(:disabled) { transform: translateY(1px); }
+  .step-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .hours-input {
+    width: 100%;
+    min-width: 0;
+    height: 56px;
+    padding: 0 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: #FFFFFF;
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  .hours-input:focus-visible { border-color: var(--accent); }
+
+  .hint {
+    margin: 10px 0 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+    max-width: 46ch;
+  }
+
+  .error {
+    margin: 10px 0 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--accent);
+    max-width: 46ch;
+  }
+
+  /* ── Переключатель «Выходной» ──────────────────────────── */
+
+  .switch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: 24px;
+    cursor: pointer;
+  }
+
+  /* Второй переключатель («Выезд») придвигается ближе к первому */
+  .switch + .switch-input + .switch { margin-top: 16px; }
+
+  .switch-track {
+    position: relative;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    background: #DCCBBB;
+    border: 1px solid var(--line);
+    transition: background 0.18s, border-color 0.18s;
+  }
+
+  .switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(40, 31, 26, 0.3);
+    transition: left 0.18s;
+  }
+
+  .switch-input:checked + .switch .switch-track { background: var(--accent); border-color: var(--accent); }
+  .switch-input:checked + .switch .switch-track::after { left: 23px; }
+
+  .switch-input:focus-visible + .switch .switch-track {
+    outline: 3px solid rgba(156, 62, 44, 0.55);
+    outline-offset: 2px;
+  }
+
+  .switch-title { display: block; font-weight: 600; }
+  .switch-note { display: block; font-size: 0.85rem; color: var(--muted); }
+
+  /* ── Кнопки ────────────────────────────────────────────── */
+
+  .actions { margin-top: 24px; }
+
+  .btn-ghost {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--soft); }
+
+  .btn-primary {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    color: #FFF6EE;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  :focus-visible {
+    outline: 3px solid rgba(156, 62, 44, 0.55);
+    outline-offset: 2px;
+  }
+
+  .tariff-note {
+    margin: 18px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* ── Итог ──────────────────────────────────────────────── */
+
+  .totals { margin: 0; }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .row dt { color: var(--muted); }
+  .row dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .row-total { border-bottom: none; padding-top: 16px; }
+  .row-total dt { font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+  .row-total dd {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.1rem, 5vw, 2.9rem);
+    line-height: 1.05;
+    color: var(--accent);
+  }
+
+  .empty {
+    margin: 4px 0 0;
+    padding: 14px 16px;
+    background: var(--soft);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* ── Сообщение клиенту ─────────────────────────────────── */
+
+  .message-block { margin-top: 26px; }
+
+  .block-title {
+    margin: 0 0 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .preview {
+    margin: 0 0 16px;
+    padding: 14px 16px;
+    background: var(--soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    font-size: 1.02rem;
+    user-select: text;
+    -webkit-user-select: text;
+    overflow-wrap: break-word;
+  }
+
+  .send { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+
+  .status { margin: 0; font-size: 0.88rem; color: var(--muted); max-width: 52ch; }
+  .status--warn { color: var(--accent); font-weight: 500; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="brand">
+      <svg class="brand-mark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 8h3.2L9 5h6l1.8 3H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/>
+        <circle cx="12" cy="13.5" r="3.4"/>
+      </svg>
+      Тёплый кадр
+    </p>
+    <h1>Стоимость семейной съёмки</h1>
+    <p class="subtitle">Предварительный расчёт для ответа клиенту: длительность, тип дня и готовый текст для мессенджера.</p>
+  </header>
+
+  <main class="layout">
+
+    <!-- Форма -->
+    <section class="card" aria-labelledby="params-title">
+      <h2 class="card-title" id="params-title">Параметры заказа</h2>
+
+      <label class="field-label" for="hours">Длительность, ч</label>
+      <div class="stepper">
+        <button type="button" id="minusBtn" class="step-btn" aria-label="Минус один час">−</button>
+        <input id="hours" class="hours-input" type="text" inputmode="numeric"
+               autocomplete="off" spellcheck="false" value="1"
+               aria-describedby="hoursHint hoursError">
+        <button type="button" id="plusBtn" class="step-btn" aria-label="Плюс один час">+</button>
+      </div>
+      <p id="hoursHint" class="hint">Целое число от 1 до 6. Полтора часа или дольше шести согласуем вручную.</p>
+      <p id="hoursError" class="error" role="alert" hidden></p>
+
+      <input type="checkbox" id="weekend" class="switch-input">
+      <label class="switch" for="weekend">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span>
+          <span class="switch-title">Выходной</span>
+          <span class="switch-note">+20% к базовой стоимости</span>
+        </span>
+      </label>
+
+      <input type="checkbox" id="travel" class="switch-input">
+      <label class="switch" for="travel">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span>
+          <span class="switch-title">Выезд</span>
+          <span class="switch-note">Доплата 500 ₽</span>
+        </span>
+      </label>
+
+      <div class="actions">
+        <button type="button" id="resetBtn" class="btn-ghost">Сбросить расчёт</button>
+      </div>
+
+      <p class="tariff-note">Тариф: первый час — 3 000 ₽, каждый следующий — 2 000 ₽, выходной — плюс 20% к базе, выезд — доплата 500 ₽.</p>
+    </section>
+
+    <!-- Итог -->
+    <section class="card" aria-labelledby="result-title">
+      <h2 class="card-title" id="result-title">Предварительный расчёт</h2>
+
+      <dl class="totals" id="totals" hidden>
+        <div class="row">
+          <dt>Базовая стоимость</dt>
+          <dd id="baseOut">3 000 ₽</dd>
+        </div>
+        <div class="row">
+          <dt>Надбавка за выходной</dt>
+          <dd id="extraOut">0 ₽</dd>
+        </div>
+        <div class="row">
+          <dt>Выезд</dt>
+          <dd id="travelOut">0 ₽</dd>
+        </div>
+        <div class="row row-total">
+          <dt>Итого</dt>
+          <dd id="totalOut" aria-live="polite">3 000 ₽</dd>
+        </div>
+      </dl>
+
+      <p id="resultEmpty" class="empty">Расчёт появится после корректной длительности.</p>
+
+      <div class="message-block" id="messageBlock" hidden>
+        <h3 class="block-title">Сообщение клиенту</h3>
+        <p id="preview" class="preview"></p>
+        <div class="send">
+          <button type="button" id="copyBtn" class="btn-primary">Скопировать расчёт</button>
+          <p id="copyStatus" class="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <noscript><p class="tariff-note">Для расчёта включите JavaScript — страница работает полностью локально.</p></noscript>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var MIN_HOURS = 1;
+  var MAX_HOURS = 6;
+  var FIRST_HOUR_PRICE = 3000;
+  var NEXT_HOUR_PRICE = 2000;
+  var WEEKEND_RATE = 0.2;
+  var TRAVEL_FEE = 500;
+
+  var numberFormat = new Intl.NumberFormat('ru-RU');
+  function money(value) { return numberFormat.format(value) + ' ₽'; }
+
+  function hoursWord(n) {
+    var m10 = n % 10;
+    var m100 = n % 100;
+    if (m100 >= 11 && m100 <= 14) return 'часов';
+    if (m10 === 1) return 'час';
+    if (m10 >= 2 && m10 <= 4) return 'часа';
+    return 'часов';
+  }
+
+  var els = {
+    hours: document.getElementById('hours'),
+    minus: document.getElementById('minusBtn'),
+    plus: document.getElementById('plusBtn'),
+    weekend: document.getElementById('weekend'),
+    travel: document.getElementById('travel'),
+    reset: document.getElementById('resetBtn'),
+    error: document.getElementById('hoursError'),
+    totals: document.getElementById('totals'),
+    baseOut: document.getElementById('baseOut'),
+    extraOut: document.getElementById('extraOut'),
+    travelOut: document.getElementById('travelOut'),
+    totalOut: document.getElementById('totalOut'),
+    resultEmpty: document.getElementById('resultEmpty'),
+    messageBlock: document.getElementById('messageBlock'),
+    preview: document.getElementById('preview'),
+    copyBtn: document.getElementById('copyBtn'),
+    copyStatus: document.getElementById('copyStatus')
+  };
+
+  var ERRORS = {
+    empty: 'Поле пустое. Укажи целое число часов от 1 до 6.',
+    notNumber: 'Это не число. Укажи целое число часов от 1 до 6.',
+    fraction: 'Дробную длительность, например полтора часа, согласуем вручную. Укажи целое число часов от 1 до 6.',
+    range: 'Такой длительности нет в тарифе. Укажи целое число часов от 1 до 6.'
+  };
+
+  var currentMessage = '';
+
+  // Валидация: пусто, не число, дробь, вне диапазона 1–6
+  function validate(raw) {
+    var value = String(raw).trim();
+    if (value === '') return { ok: false, reason: 'empty' };
+    var num = Number(value.replace(',', '.'));
+    if (!isFinite(num)) return { ok: false, reason: 'notNumber' };
+    if (!Number.isInteger(num)) return { ok: false, reason: 'fraction' };
+    if (num < MIN_HOURS || num > MAX_HOURS) return { ok: false, reason: 'range' };
+    return { ok: true, hours: num };
+  }
+
+  function render() {
+    var result = validate(els.hours.value);
+    var weekend = els.weekend.checked;
+    var travel = els.travel.checked;
+
+    if (!result.ok) {
+      // Ошибка: объясняем и убираем прежние суммы и текст ответа
+      els.error.textContent = ERRORS[result.reason];
+      els.error.hidden = false;
+      els.totals.hidden = true;
+      els.messageBlock.hidden = true;
+      els.resultEmpty.hidden = false;
+      els.copyBtn.disabled = true;
+      els.copyStatus.textContent = '';
+      currentMessage = '';
+      els.minus.disabled = false;
+      els.plus.disabled = false;
+      return;
+    }
+
+    var h = result.hours;
+    var base = FIRST_HOUR_PRICE + NEXT_HOUR_PRICE * (h - 1);
+    var extra = weekend ? base * WEEKEND_RATE : 0;
+    // Доплата за выезд добавляется после надбавки за выходной
+    var travelFee = travel ? TRAVEL_FEE : 0;
+    var total = base + extra + travelFee;
+
+    els.error.hidden = true;
+    els.error.textContent = '';
+    els.resultEmpty.hidden = true;
+    els.totals.hidden = false;
+    els.messageBlock.hidden = false;
+
+    els.baseOut.textContent = money(base);
+    els.extraOut.textContent = money(extra);
+    els.travelOut.textContent = money(travelFee);
+    els.totalOut.textContent = money(total);
+
+    var dayPhrase = weekend ? 'в выходной' : 'в будний день';
+    var travelPhrase = travel ? ' с выездом' : '';
+    currentMessage = 'Семейная съёмка на ' + h + ' ' + hoursWord(h) + ' ' + dayPhrase + travelPhrase +
+      ' будет стоить предварительно ' + money(total) +
+      '. Подтвердим сумму после согласования даты';
+    els.preview.textContent = currentMessage;
+
+    els.copyBtn.disabled = false;
+    els.minus.disabled = h <= MIN_HOURS;
+    els.plus.disabled = h >= MAX_HOURS;
+  }
+
+  // − / + : шаг на один час внутри допустимого диапазона
+  function step(direction) {
+    var result = validate(els.hours.value);
+    var next = result.ok
+      ? result.hours + direction
+      : (direction > 0 ? MIN_HOURS : MAX_HOURS);
+    next = Math.min(MAX_HOURS, Math.max(MIN_HOURS, next));
+    els.hours.value = String(next);
+    render();
+  }
+
+  // Копирование: Clipboard API, затем запасной путь через выделение
+  function legacyCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text)
+        .then(function () { return true; })
+        .catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  els.hours.addEventListener('input', render);
+  els.weekend.addEventListener('change', render);
+  els.travel.addEventListener('change', render);
+  els.minus.addEventListener('click', function () { step(-1); });
+  els.plus.addEventListener('click', function () { step(1); });
+
+  els.reset.addEventListener('click', function () {
+    els.hours.value = '1';
+    els.weekend.checked = false;
+    els.travel.checked = false;
+    els.copyStatus.textContent = '';
+    render();
+    els.hours.focus();
+  });
+
+  els.copyBtn.addEventListener('click', function () {
+    if (!currentMessage) return;
+    copyText(currentMessage).then(function (ok) {
+      if (ok) {
+        els.copyStatus.classList.remove('status--warn');
+        els.copyStatus.textContent = 'Скопировано. Вставьте текст в ответ клиенту.';
+      } else {
+        els.copyStatus.classList.add('status--warn');
+        els.copyStatus.textContent = 'Браузер не дал скопировать автоматически. Выделите текст сообщения выше и нажмите Ctrl+C — на телефоне удержите выделение и выберите «Копировать».';
+      }
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
